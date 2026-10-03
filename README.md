@@ -8,30 +8,43 @@
 
 # 🏪 Boutique Quartier
 
-Application web **multi-boutique** de vente et de gestion de stock pour les petits commerces de quartier (épiceries, superettes...). Chaque boutique s'inscrit indépendamment et dispose de son propre catalogue, de son propre stock, de son historique de ventes et de son équipe — sans aucune donnée partagée entre boutiques.
+Logiciel de caisse en ligne (SaaS) **multi-boutique** pour les commerces de quartier : **bars, maquis, restaurants, épiceries** et commerces mixtes. Chaque commerce s'inscrit seul, dispose de son catalogue, de son stock, de ses comptes et de son équipe — sans aucune donnée partagée entre boutiques.
 
-Construit avec **Laravel 9**, **MySQL** et **Bootstrap 5** (pas de build front-end requis).
+Construit avec **Laravel 9**, **MySQL** et **Tabler / Bootstrap 5** (pas de build front-end requis). Une création **BrgCode** — [@Anani23](https://github.com/Anani23).
 
 ## ✨ Fonctionnalités
 
-**Vente / caisse (POS)**
-- Interface de vente rapide : recherche produit, panier interactif, calcul automatique du total
-- Décrément de stock atomique (transaction + verrou pessimiste) pour éviter toute survente en cas d'accès concurrent
-- Génération de reçu imprimable et export **PDF** (format ticket de caisse 80mm)
+**Sections Boissons / Restaurant / Alimentation**
+- Type d'activité choisi à l'inscription (épicerie, bar, restaurant, mixte) : catégories créées automatiquement
+- Chaque catégorie appartient à une section ; caisse, stock et statistiques sont organisés par section
+- Plats vendus « à la demande » (sans suivi de stock) avec coût de revient par portion
 
-**Gestion de stock**
-- CRUD produits avec catégories, prix d'achat/vente, quantité en stock
-- Seuils d'alerte configurables par produit avec badges visuels (stock bas / rupture)
+**Caisse (POS)**
+- Onglets par section, grosses tuiles tactiles, recherche, scan QR code
+- Modes de paiement : espèces, Mobile Money (T-Money / Flooz), carte, crédit client
+- Table / client, calcul de la monnaie à rendre, barre de total fixe sur téléphone
+- Décrément de stock atomique (transaction + verrou pessimiste), reçu imprimable et **PDF**
 
-**Rapports & statistiques**
-- Chiffre d'affaires et nombre de ventes sur une période personnalisable
-- Classement des produits les plus vendus
-- Ventes par jour, paginées
+**Stock et entrées de marchandises**
+- Livraisons fournisseurs (fournisseur, n° de bon, date) : le stock augmente et le prix d'achat est mis à jour
+- Alertes de stock bas, valeur du stock (achat / vente), produits vendus protégés contre la suppression
 
-**Multi-boutique & sécurité**
-- Chaque boutique s'inscrit elle-même (`/register`) : création automatique du compte gérant
-- Isolation stricte des données entre boutiques (vérifiée à chaque requête, y compris sur les accès directs par ID)
-- Deux rôles : **Gérant** (accès complet) et **Vendeur** (vente + consultation stock uniquement), appliqués via un middleware dédié
+**Comptabilité**
+- Coût d'achat figé sur chaque ligne de vente → marge exacte même si les prix changent
+- Dépenses par type (loyer, salaires, électricité & eau, gaz, transport…)
+- Compte de résultat : CA − coût des marchandises = marge brute − dépenses = **bénéfice net**
+- Répartition par section et par mode de paiement, ventes à crédit, trésorerie
+- Journal de caisse et **export Excel (CSV)**
+
+**Statistiques** : graphique jour par jour (CA et marge), produits les plus vendus avec leur marge, raccourcis de période.
+
+**Commercialisation**
+- Page de présentation publique avec tarifs, FAQ, contact WhatsApp et **démo en un clic** (« Le Palmier », 30 jours de données fictives, remise à zéro chaque nuit)
+- Essai gratuit puis abonnement mensuel / annuel : paiement CinetPay ou Mobile Money via WhatsApp
+- **Console propriétaire** `/admin` : toutes les boutiques, leur statut, activation manuelle après paiement
+- Tarifs, durée d'essai, numéro WhatsApp configurables par variables d'environnement
+
+**Sécurité** : isolation stricte des données par boutique, rôles **Gérant** / **Vendeur** (le vendeur ne voit ni prix d'achat, ni comptabilité), limitation des tentatives de connexion et d'inscription.
 
 ## 🏗️ Architecture des données
 
@@ -66,7 +79,9 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Le seeder crée une boutique de démonstration ("Épicerie du Coin") avec des produits, catégories et ventes d'exemple.
+Le seeder crée la boutique de démonstration « Le Palmier » (bar-restaurant + alimentation) avec 30 jours de ventes, de livraisons et de dépenses. Pour la recréer : `php artisan demo:reinitialiser`.
+
+Tests : `php artisan test`.
 
 ## ☁️ Déploiement
 
@@ -80,16 +95,18 @@ Voir [DEPLOY.md](DEPLOY.md) pour le guide pas à pas.
 | Gérant  | `gerant@boutique.test`    | `password`    |
 | Vendeur | `vendeur@boutique.test`   | `password`    |
 
+Ces comptes appartiennent à la boutique de démonstration : création d'utilisateurs et paiement y sont bloqués. Sur la page d'accueil, le bouton « Essayer la démo » connecte sans mot de passe (désactivable avec `DEMO_ACTIF=false`).
+
 ## 🛠️ Stack technique
 
 - **Backend** : Laravel 9 / PHP 8.0
 - **Base de données** : MySQL
-- **Frontend** : Blade + Bootstrap 5 (CDN, sans étape de build)
+- **Frontend** : Blade + Tabler 1.6 / Bootstrap 5 (CDN, versions figées, sans étape de build)
 - **PDF** : [barryvdh/laravel-dompdf](https://github.com/barryvdh/laravel-dompdf)
 
 ## 📋 Pistes d'évolution
 
-- [ ] Photos produits
-- [ ] Export CSV des rapports
+- [ ] Envoi de photos produits (aujourd'hui : lien d'image)
+- [ ] Suivi des remboursements des ventes à crédit
 - [ ] Notifications de stock bas par email
 - [ ] API mobile pour la caisse

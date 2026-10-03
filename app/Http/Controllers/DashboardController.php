@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Produit;
 use App\Models\Vente;
-use Illuminate\Http\Request;
+use App\Services\Bilan;
 
 class DashboardController extends Controller
 {
@@ -12,29 +12,33 @@ class DashboardController extends Controller
     {
         $boutiqueId = $this->boutiqueId();
 
-        $caJour = Vente::where('boutique_id', $boutiqueId)->whereDate('created_at', today())->sum('total');
-        $caMois = Vente::where('boutique_id', $boutiqueId)->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)->sum('total');
-        $ventesJour = Vente::where('boutique_id', $boutiqueId)->whereDate('created_at', today())->count();
+        $jour = new Bilan($boutiqueId, now()->startOfDay(), now()->endOfDay());
+        $mois = new Bilan($boutiqueId, now()->startOfMonth(), now()->endOfDay());
+        $quinzaine = new Bilan($boutiqueId, now()->subDays(13)->startOfDay(), now()->endOfDay());
 
         $produitsEnRupture = Produit::where('boutique_id', $boutiqueId)
+            ->where('suivi_stock', true)
             ->whereColumn('quantite_stock', '<=', 'seuil_alerte')
             ->orderBy('quantite_stock')
-            ->limit(10)
+            ->limit(8)
             ->get();
 
         $dernieresVentes = Vente::with('vendeur')
             ->where('boutique_id', $boutiqueId)
             ->latest()
-            ->limit(5)
+            ->limit(6)
             ->get();
 
-        return view('dashboard', compact(
-            'caJour',
-            'caMois',
-            'ventesJour',
-            'produitsEnRupture',
-            'dernieresVentes'
-        ));
+        return view('dashboard', [
+            'resumeJour' => $jour->resume(),
+            'resumeMois' => $mois->resume(),
+            'sectionsJour' => $jour->parSection(),
+            'serie' => auth()->user()->isGerant()
+                ? $quinzaine->serieJournaliere()
+                : array_map(fn ($j) => ['marge' => 0] + $j, $quinzaine->serieJournaliere()),
+            'produitsEnRupture' => $produitsEnRupture,
+            'dernieresVentes' => $dernieresVentes,
+            'voitFinances' => auth()->user()->isGerant(),
+        ]);
     }
 }

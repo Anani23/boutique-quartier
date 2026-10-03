@@ -3,47 +3,60 @@
 @section('title', 'Inscrire ma boutique')
 
 @section('content')
-<div class="row g-0 shadow-sm rounded overflow-hidden my-4" style="min-height: 70vh;">
-    <div class="col-md-5 d-none d-md-block position-relative"
-         style="background-image: url('https://picsum.photos/id/1080/900/1200'); background-size: cover; background-position: center;">
-        <div class="position-absolute bottom-0 start-0 end-0 p-5 text-white"
-             style="background: linear-gradient(180deg, rgba(22,33,63,0) 0%, rgba(22,33,63,0.9) 100%);">
-            <h2 class="mb-2"><i class="ti ti-building-store"></i> Boutique Quartier</h2>
-            <p class="mb-0 opacity-75">Essai gratuit de 14 jours, sans carte bancaire.</p>
-        </div>
-    </div>
+<div class="row g-0 card overflow-hidden my-4" style="min-height: 70vh;">
+    @include('auth._panneau', ['titre' => config('abonnement.essai_jours').' jours d\'essai gratuit, sans carte bancaire.'])
     <div class="col-md-7 d-flex align-items-center bg-white">
         <div class="w-100 p-4 p-md-5">
-            <h3 class="mb-4">Inscrire ma boutique</h3>
+            <h1 class="page-titre mb-4">Inscrire ma boutique</h1>
             <form method="POST" action="{{ route('register') }}">
                 @csrf
-                <h6 class="text-muted">Votre boutique</h6>
+                <h3 class="text-secondary fs-5 mb-3">Votre commerce</h3>
                 <div class="mb-3">
-                    <label class="form-label">Nom de la boutique</label>
-                    <input type="text" name="boutique_nom" value="{{ old('boutique_nom') }}" class="form-control" required autofocus>
+                    <label class="form-label" for="r-nom">Nom du commerce</label>
+                    <input id="r-nom" type="text" name="boutique_nom" value="{{ old('boutique_nom') }}" class="form-control" required autofocus>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Adresse (optionnel)</label>
-                    <input type="text" name="boutique_adresse" value="{{ old('boutique_adresse') }}" class="form-control">
+                    <span class="form-label d-block">Type d'activité</span>
+                    <div class="row g-2">
+                        @foreach ($types as $cle => $libelle)
+                            <div class="col-sm-6">
+                                <label class="form-selectgroup-item w-100">
+                                    <input type="radio" name="type_activite" value="{{ $cle }}" class="form-selectgroup-input" @checked(old('type_activite', 'mixte') === $cle) required>
+                                    <span class="form-selectgroup-label d-block text-start py-2">{{ $libelle }}</span>
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                    <small class="form-hint">Les sections et catégories adaptées seront créées automatiquement. Vous pourrez les modifier.</small>
+                </div>
+                <div class="row">
+                    <div class="col-md-7 mb-3">
+                        <label class="form-label" for="r-adr">Adresse <span class="text-secondary">(facultatif)</span></label>
+                        <input id="r-adr" type="text" name="boutique_adresse" value="{{ old('boutique_adresse') }}" class="form-control" placeholder="Quartier, ville">
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <label class="form-label" for="r-tel">Téléphone / WhatsApp</label>
+                        <input id="r-tel" type="tel" name="boutique_telephone" value="{{ old('boutique_telephone') }}" class="form-control" placeholder="+228 …">
+                    </div>
                 </div>
 
-                <h6 class="text-muted mt-4">Votre compte gérant</h6>
+                <h3 class="text-secondary fs-5 mt-2 mb-3">Votre compte gérant</h3>
                 <div class="mb-3">
-                    <label class="form-label">Nom complet</label>
-                    <input type="text" name="name" value="{{ old('name') }}" class="form-control" required>
+                    <label class="form-label" for="r-name">Nom complet</label>
+                    <input id="r-name" type="text" name="name" value="{{ old('name') }}" class="form-control" required autocomplete="name">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" class="form-control" required>
+                    <label class="form-label" for="r-email">E-mail</label>
+                    <input id="r-email" type="email" name="email" value="{{ old('email') }}" class="form-control" required autocomplete="email">
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Mot de passe</label>
-                        <input type="password" name="password" class="form-control" required>
+                        <label class="form-label" for="r-pass">Mot de passe <span class="text-secondary">(8 caractères min.)</span></label>
+                        <input id="r-pass" type="password" name="password" class="form-control" required autocomplete="new-password">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Confirmer</label>
-                        <input type="password" name="password_confirmation" class="form-control" required>
+                        <label class="form-label" for="r-pass2">Confirmer</label>
+                        <input id="r-pass2" type="password" name="password_confirmation" class="form-control" required autocomplete="new-password">
                     </div>
                 </div>
                 <button class="btn btn-primary w-100">Créer ma boutique</button>

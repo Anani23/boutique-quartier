@@ -3,7 +3,7 @@
 @section('title', 'Ajouter un produit')
 
 @section('content')
-<h4 class="mb-4">Ajouter un produit</h4>
+<h2 class="page-titre mb-4">Ajouter un produit</h2>
 
 <div class="card">
     <div class="card-body">

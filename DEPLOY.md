@@ -85,3 +85,24 @@ Railway (comme Fiverr) bloque la navigation automatisée sur son domaine, et cr�
 compte ou lier une carte de paiement sont des actions que je ne dois jamais faire à
 votre place. Tout le reste (Dockerfile, code, migrations) est déjà prêt et poussé sur
 GitHub.
+
+---
+
+## 7. Variables de commercialisation (version octobre 2026)
+
+À ajouter dans **Variables** sur Railway :
+
+| Variable | Exemple | Rôle |
+|---|---|---|
+| `SUPERADMIN_EMAILS` | `arielbarrigah@gmail.com` | Votre e-mail : donne accès à la **console propriétaire** `/admin` (liste des boutiques, activation des abonnements) |
+| `CONTACT_WHATSAPP` | `22892185427` | Numéro affiché sur la page d'accueil et pour payer par Mobile Money |
+| `PRIX_MENSUEL` / `PRIX_ANNUEL` | `2000` / `20000` | Tarifs en FCFA affichés partout |
+| `ESSAI_JOURS` | `14` | Durée de l'essai gratuit |
+| `DEMO_ACTIF` | `true` | Bouton « Essayer la démo » |
+
+Pour utiliser la console : **d'abord** inscrivez votre propre boutique avec votre e-mail, **ensuite**
+ajoutez cet e-mail dans `SUPERADMIN_EMAILS`, puis ouvrez `/admin`. (Une fois la variable posée, plus
+personne ne peut créer de compte avec cette adresse : la console ne peut pas être « volée ».) Quand un client vous paie par Mobile Money sur WhatsApp, cherchez sa boutique
+(son numéro est indiqué dans le message) et cliquez **OK** sur « +1 mois » ou « +1 an ».
+
+La démo « Le Palmier » est créée automatiquement au premier démarrage et remise à zéro chaque nuit à 3 h.

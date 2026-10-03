@@ -3,7 +3,7 @@
 @section('title', 'Modifier le produit')
 
 @section('content')
-<h4 class="mb-4">Modifier « {{ $produit->nom }} »</h4>
+<h2 class="page-titre mb-4">Modifier « {{ $produit->nom }} »</h2>
 
 <div class="card">
     <div class="card-body">

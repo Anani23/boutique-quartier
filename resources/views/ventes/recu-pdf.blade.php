@@ -30,6 +30,10 @@
         <tr><td>Reçu</td><td class="right">{{ $vente->numero_recu }}</td></tr>
         <tr><td>Date</td><td class="right">{{ $vente->created_at->format('d/m/Y H:i') }}</td></tr>
         <tr><td>Vendeur</td><td class="right">{{ $vente->vendeur->name }}</td></tr>
+        <tr><td>Paiement</td><td class="right">{{ \App\Support\Activite::MODES_PAIEMENT[$vente->mode_paiement] ?? $vente->mode_paiement }}</td></tr>
+        @if ($vente->table_client)
+            <tr><td>Table</td><td class="right">{{ $vente->table_client }}</td></tr>
+        @endif
     </table>
 
     <hr>

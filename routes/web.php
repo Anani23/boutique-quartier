@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\AbonnementController;
+use App\Http\Controllers\AccueilController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ApprovisionnementController;
+use App\Http\Controllers\ComptabiliteController;
+use App\Http\Controllers\DepenseController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\DashboardController;
@@ -10,13 +15,14 @@ use App\Http\Controllers\UtilisateurController;
 use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('dashboard'));
+Route::get('/', AccueilController::class)->name('accueil');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/demo', [AuthController::class, 'demo'])->name('demo')->middleware('throttle:20,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 });
 
 // Appel serveur-à-serveur de CinetPay : pas de session, pas de CSRF.
@@ -30,6 +36,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/abonnement', [AbonnementController::class, 'index'])->name('abonnement.index');
         Route::post('/abonnement/payer', [AbonnementController::class, 'payer'])->name('abonnement.payer');
     });
+    Route::middleware('superadmin')->group(function () {
+        Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+        Route::post('/admin/boutiques/{boutique}/prolonger', [AdminController::class, 'prolonger'])->name('admin.prolonger');
+    });
+
     Route::get('/abonnement/retour', [AbonnementController::class, 'retour'])->name('abonnement.retour');
 
     Route::middleware('abonnement.actif')->group(function () {
@@ -51,9 +62,22 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/categories', [CategorieController::class, 'index'])->name('categories.index');
             Route::post('/categories', [CategorieController::class, 'store'])->name('categories.store');
+            Route::put('/categories/{categorie}', [CategorieController::class, 'update'])->name('categories.update');
             Route::delete('/categories/{categorie}', [CategorieController::class, 'destroy'])->name('categories.destroy');
 
             Route::get('/rapports', [RapportController::class, 'index'])->name('rapports.index');
+
+            Route::get('/approvisionnements', [ApprovisionnementController::class, 'index'])->name('approvisionnements.index');
+            Route::get('/approvisionnements/creer', [ApprovisionnementController::class, 'create'])->name('approvisionnements.create');
+            Route::post('/approvisionnements', [ApprovisionnementController::class, 'store'])->name('approvisionnements.store');
+            Route::get('/approvisionnements/{approvisionnement}', [ApprovisionnementController::class, 'show'])->name('approvisionnements.show');
+
+            Route::get('/depenses', [DepenseController::class, 'index'])->name('depenses.index');
+            Route::post('/depenses', [DepenseController::class, 'store'])->name('depenses.store');
+            Route::delete('/depenses/{depense}', [DepenseController::class, 'destroy'])->name('depenses.destroy');
+
+            Route::get('/comptabilite', [ComptabiliteController::class, 'index'])->name('comptabilite.index');
+            Route::get('/comptabilite/export', [ComptabiliteController::class, 'export'])->name('comptabilite.export');
 
             Route::get('/utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs.index');
             Route::post('/utilisateurs', [UtilisateurController::class, 'store'])->name('utilisateurs.store');

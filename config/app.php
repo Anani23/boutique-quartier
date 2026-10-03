@@ -17,6 +17,11 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Vitrine commerciale : numéro WhatsApp affiché (format international sans +) et compte de démonstration.
+    'contact_whatsapp' => env('CONTACT_WHATSAPP', '22892185427'),
+    'demo_actif' => (bool) env('DEMO_ACTIF', true),
+    'demo_email' => env('DEMO_EMAIL', 'demo@boutique.test'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

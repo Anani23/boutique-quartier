@@ -18,6 +18,7 @@ class Boutique extends Model
         'nom',
         'adresse',
         'telephone',
+        'type_activite',
         'plan',
         'abonnement_statut',
         'essai_expire_le',
@@ -47,6 +48,16 @@ class Boutique extends Model
     public function ventes(): HasMany
     {
         return $this->hasMany(Vente::class);
+    }
+
+    public function approvisionnements(): HasMany
+    {
+        return $this->hasMany(Approvisionnement::class);
+    }
+
+    public function depenses(): HasMany
+    {
+        return $this->hasMany(Depense::class);
     }
 
     public function paiements(): HasMany

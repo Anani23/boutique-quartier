@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produit;
+use App\Support\Activite;
 use App\Models\Vente;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class VenteController extends Controller
         $ventes = Vente::with('vendeur')
             ->where('boutique_id', $this->boutiqueId())
             ->when($request->filled('date'), fn ($q) => $q->whereDate('created_at', $request->date))
+            ->when($request->filled('mode') && isset(Activite::MODES_PAIEMENT[$request->mode]), fn ($q) => $q->where('mode_paiement', $request->mode))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -28,8 +30,9 @@ class VenteController extends Controller
 
     public function create()
     {
-        $produits = Produit::where('boutique_id', $this->boutiqueId())
-            ->where('quantite_stock', '>', 0)
+        $produits = Produit::with('categorie')
+            ->where('boutique_id', $this->boutiqueId())
+            ->where(fn ($q) => $q->where('suivi_stock', false)->orWhere('quantite_stock', '>', 0))
             ->orderBy('nom')
             ->get();
 
@@ -38,11 +41,21 @@ class VenteController extends Controller
                 'id' => $produit->id,
                 'nom' => $produit->nom,
                 'prix' => (float) $produit->prix_vente,
-                'stock' => $produit->quantite_stock,
+                'stock' => $produit->suivi_stock ? $produit->quantite_stock : null,
+                'section' => $produit->section,
+                'categorie' => $produit->categorie->nom ?? 'Sans catégorie',
+                'image' => $produit->image_url,
             ];
         })->values();
 
-        return view('ventes.create', compact('produits', 'produitsJson'));
+        $sections = collect(Activite::SECTIONS)
+            ->filter(fn ($s, $cle) => $produits->contains(fn ($p) => $p->section === $cle));
+
+        return view('ventes.create', [
+            'produitsJson' => $produitsJson,
+            'sections' => $sections,
+            'modesPaiement' => Activite::MODES_PAIEMENT,
+        ]);
     }
 
     public function store(Request $request)
@@ -53,7 +66,9 @@ class VenteController extends Controller
                 'required',
                 Rule::exists('produits', 'id')->where('boutique_id', $this->boutiqueId()),
             ],
-            'lignes.*.quantite' => ['required', 'integer', 'min:1'],
+            'lignes.*.quantite' => ['required', 'integer', 'min:1', 'max:10000'],
+            'mode_paiement' => ['required', Rule::in(array_keys(Activite::MODES_PAIEMENT))],
+            'table_client' => ['nullable', 'string', 'max:60'],
         ]);
 
         try {
@@ -63,16 +78,20 @@ class VenteController extends Controller
                     'user_id' => Auth::id(),
                     'numero_recu' => 'R-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4)),
                     'total' => 0,
+                    'mode_paiement' => $data['mode_paiement'],
+                    'table_client' => $data['table_client'] ?? null,
                 ]);
 
                 $total = 0;
+                $cout = 0;
 
                 foreach ($data['lignes'] as $ligne) {
-                    $produit = Produit::where('boutique_id', $this->boutiqueId())
+                    $produit = Produit::with('categorie')
+                        ->where('boutique_id', $this->boutiqueId())
                         ->lockForUpdate()
                         ->findOrFail($ligne['produit_id']);
 
-                    if ($produit->quantite_stock < $ligne['quantite']) {
+                    if (! $produit->estDisponible($ligne['quantite'])) {
                         throw ValidationException::withMessages([
                             'lignes' => "Stock insuffisant pour {$produit->nom} (disponible : {$produit->quantite_stock}).",
                         ]);
@@ -83,16 +102,21 @@ class VenteController extends Controller
                     $vente->lignes()->create([
                         'produit_id' => $produit->id,
                         'nom_produit' => $produit->nom,
+                        'section' => $produit->section,
                         'quantite' => $ligne['quantite'],
                         'prix_unitaire' => $produit->prix_vente,
+                        'prix_achat_unitaire' => $produit->prix_achat,
                         'sous_total' => $sousTotal,
                     ]);
 
-                    $produit->decrement('quantite_stock', $ligne['quantite']);
+                    if ($produit->suivi_stock) {
+                        $produit->decrement('quantite_stock', $ligne['quantite']);
+                    }
                     $total += $sousTotal;
+                    $cout += $produit->prix_achat * $ligne['quantite'];
                 }
 
-                $vente->update(['total' => $total]);
+                $vente->update(['total' => $total, 'cout_total' => $cout]);
 
                 return $vente;
             });

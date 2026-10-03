@@ -11,7 +11,7 @@ class Categorie extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['boutique_id', 'nom'];
+    protected $fillable = ['boutique_id', 'nom', 'section'];
 
     public function boutique(): BelongsTo
     {

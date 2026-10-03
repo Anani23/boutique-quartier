@@ -11,7 +11,7 @@ class Vente extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['boutique_id', 'user_id', 'numero_recu', 'total'];
+    protected $fillable = ['boutique_id', 'user_id', 'numero_recu', 'total', 'mode_paiement', 'table_client', 'cout_total'];
 
     public function boutique(): BelongsTo
     {

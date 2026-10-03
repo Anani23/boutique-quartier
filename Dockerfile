@@ -22,4 +22,4 @@ RUN composer dump-autoload --optimize --no-dev
 EXPOSE 8080
 
 # Migre la base au démarrage puis sert l'application sur le port fourni par l'hébergeur.
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+CMD php artisan migrate --force && php artisan demo:reinitialiser --si-absent && (php artisan schedule:work > /dev/null 2>&1 &) && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}

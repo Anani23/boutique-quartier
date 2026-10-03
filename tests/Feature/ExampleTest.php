@@ -2,27 +2,20 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     *
-     * @return void
-     */
-    public function test_la_racine_redirige_vers_le_tableau_de_bord()
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertRedirect('/dashboard');
+    public function test_la_racine_affiche_la_page_de_presentation()
+    {
+        $this->get('/')->assertOk()->assertSee('Boutique Quartier')->assertSee('Essai gratuit');
     }
 
     public function test_un_visiteur_non_connecte_est_redirige_vers_la_connexion()
     {
-        $response = $this->get('/dashboard');
-
-        $response->assertRedirect('/login');
+        $this->get('/dashboard')->assertRedirect('/login');
     }
 }

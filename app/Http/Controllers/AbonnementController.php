@@ -25,11 +25,14 @@ class AbonnementController extends Controller
             'boutique' => $boutique,
             'paiements' => $paiements,
             'cinetPayConfigure' => $this->cinetPay->estConfigure(),
+            'prix' => Paiement::prix(),
+            'whatsapp' => config('app.contact_whatsapp'),
         ]);
     }
 
     public function payer(Request $request)
     {
+        $this->refuserEnDemo();
         $data = $request->validate([
             'plan' => ['required', 'in:mensuel,annuel'],
         ]);
@@ -39,7 +42,7 @@ class AbonnementController extends Controller
         }
 
         $boutique = auth()->user()->boutique;
-        $montant = Paiement::PRIX[$data['plan']];
+        $montant = Paiement::prix()[$data['plan']];
         $transactionId = 'ABO-'.$boutique->id.'-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4));
 
         $paiement = Paiement::create([
@@ -73,7 +76,9 @@ class AbonnementController extends Controller
     public function retour(Request $request)
     {
         $transactionId = $request->query('transaction_id');
-        $paiement = Paiement::where('transaction_id', $transactionId)->firstOrFail();
+        $paiement = Paiement::where('transaction_id', $transactionId)
+            ->where('boutique_id', $this->boutiqueId())
+            ->firstOrFail();
 
         $this->reconcilier($paiement);
 

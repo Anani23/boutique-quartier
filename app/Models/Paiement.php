@@ -18,10 +18,11 @@ class Paiement extends Model
     const PLAN_MENSUEL = 'mensuel';
     const PLAN_ANNUEL = 'annuel';
 
-    const PRIX = [
-        self::PLAN_MENSUEL => 2000,
-        self::PLAN_ANNUEL => 20000,
-    ];
+    /** Tarifs courants (config/abonnement.php, surchargeables par PRIX_MENSUEL / PRIX_ANNUEL). */
+    public static function prix(): array
+    {
+        return config('abonnement.prix');
+    }
 
     protected $fillable = [
         'boutique_id',

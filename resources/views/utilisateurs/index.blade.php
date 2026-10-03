@@ -3,7 +3,7 @@
 @section('title', 'Vendeurs')
 
 @section('content')
-<h4 class="mb-4">Vendeurs de la boutique</h4>
+<h2 class="page-titre mb-4">Équipe de la boutique</h2>
 
 <div class="row">
     <div class="col-md-5">
@@ -42,9 +42,9 @@
                                 <td><span class="badge bg-secondary">{{ $u->isGerant() ? 'Gérant' : 'Vendeur' }}</span></td>
                                 <td class="text-end">
                                     @if (! $u->isGerant())
-                                        <form action="{{ route('utilisateurs.destroy', $u) }}" method="POST" onsubmit="return confirm('Supprimer ce vendeur ?');">
+                                        <form action="{{ route('utilisateurs.destroy', $u) }}" method="POST" onsubmit="return confirm('Retirer ce vendeur ? Il ne pourra plus se connecter ; ses ventes restent dans les comptes.');">
                                             @csrf @method('DELETE')
-                                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                            <button class="btn btn-sm btn-outline-danger">Retirer</button>
                                         </form>
                                     @endif
                                 </td>

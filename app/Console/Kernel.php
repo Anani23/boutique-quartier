@@ -15,7 +15,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Remet la démo à zéro chaque nuit (nécessite « php artisan schedule:work » ou un cron).
+        if (config('app.demo_actif')) {
+            $schedule->command('demo:reinitialiser')->dailyAt('03:00');
+        }
     }
 
     /**

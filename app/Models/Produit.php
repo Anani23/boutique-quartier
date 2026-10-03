@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Str;
 
 class Produit extends Model
 {
@@ -21,21 +20,14 @@ class Produit extends Model
         'prix_vente',
         'quantite_stock',
         'seuil_alerte',
+        'suivi_stock',
     ];
 
     protected $casts = [
         'prix_achat' => 'decimal:2',
         'prix_vente' => 'decimal:2',
+        'suivi_stock' => 'boolean',
     ];
-
-    protected static function booted(): void
-    {
-        static::creating(function (Produit $produit) {
-            if (empty($produit->image_url)) {
-                $produit->image_url = 'https://picsum.photos/seed/'.urlencode(Str::slug($produit->nom ?: Str::random(8))).'/400/300';
-            }
-        });
-    }
 
     public function boutique(): BelongsTo
     {
@@ -49,7 +41,17 @@ class Produit extends Model
 
     public function getEnRuptureAttribute(): bool
     {
-        return $this->quantite_stock <= $this->seuil_alerte;
+        return $this->suivi_stock && $this->quantite_stock <= $this->seuil_alerte;
+    }
+
+    public function getSectionAttribute(): string
+    {
+        return $this->categorie->section ?? 'autre';
+    }
+
+    public function estDisponible(int $quantite = 1): bool
+    {
+        return ! $this->suivi_stock || $this->quantite_stock >= $quantite;
     }
 
     public function getCodeQrAttribute(): string

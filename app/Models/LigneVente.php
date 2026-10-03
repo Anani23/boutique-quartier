@@ -14,8 +14,10 @@ class LigneVente extends Model
         'vente_id',
         'produit_id',
         'nom_produit',
+        'section',
         'quantite',
         'prix_unitaire',
+        'prix_achat_unitaire',
         'sous_total',
     ];
 

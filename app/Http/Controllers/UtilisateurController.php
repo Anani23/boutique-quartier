@@ -11,13 +11,14 @@ class UtilisateurController extends Controller
 {
     public function index()
     {
-        $utilisateurs = User::where('boutique_id', $this->boutiqueId())->orderBy('name')->get();
+        $utilisateurs = User::where('boutique_id', $this->boutiqueId())->where('actif', true)->orderBy('name')->get();
 
         return view('utilisateurs.index', compact('utilisateurs'));
     }
 
     public function store(Request $request)
     {
+        $this->refuserEnDemo();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
@@ -37,9 +38,21 @@ class UtilisateurController extends Controller
 
     public function destroy(User $utilisateur)
     {
+        $this->refuserEnDemo();
         abort_unless($utilisateur->boutique_id === $this->boutiqueId(), 403);
         abort_if($utilisateur->id === auth()->id(), 403, 'Vous ne pouvez pas vous supprimer vous-même.');
         abort_if($utilisateur->isGerant(), 403, 'Le gérant ne peut pas être supprimé.');
+
+        $aUnHistorique = \App\Models\Vente::where('user_id', $utilisateur->id)->exists()
+            || \App\Models\Approvisionnement::where('user_id', $utilisateur->id)->exists()
+            || \App\Models\Depense::where('user_id', $utilisateur->id)->exists();
+
+        if ($aUnHistorique) {
+            // On garde le compte (et donc ses ventes) mais il ne peut plus se connecter.
+            $utilisateur->update(['actif' => false]);
+
+            return back()->with('success', "{$utilisateur->name} a été désactivé. Ses ventes restent dans la comptabilité.");
+        }
 
         $utilisateur->delete();
 

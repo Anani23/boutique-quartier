@@ -3,7 +3,7 @@
 @section('title', 'Abonnement')
 
 @section('content')
-<h2 class="mb-4">Abonnement</h2>
+<h2 class="page-titre mb-4">Abonnement</h2>
 
 <div class="row row-cards mb-4">
     <div class="col-12">
@@ -31,9 +31,9 @@
                     @endif
                 </div>
                 @if (! $cinetPayConfigure)
-                    <div class="alert alert-warning mb-0 py-2 px-3">
-                        <i class="ti ti-alert-triangle"></i>
-                        Paiement en ligne non configuré (CINETPAY_API_KEY manquant dans .env)
+                    <div class="alert alert-info mb-0 py-2 px-3">
+                        <i class="ti ti-info-circle"></i>
+                        Paiement en ligne bientôt disponible : réglez par Mobile Money via WhatsApp, l'activation est faite dans la journée.
                     </div>
                 @endif
             </div>
@@ -46,7 +46,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="text-secondary">Formule mensuelle</div>
-                <div class="h1 mt-2 mb-3">2 000 <small class="text-secondary fs-4">FCFA / mois</small></div>
+                <div class="h1 mt-2 mb-3">{{ number_format($prix['mensuel'], 0, ',', ' ') }} <small class="text-secondary fs-4">FCFA / mois</small></div>
                 <ul class="list-unstyled text-secondary mb-4">
                     <li><i class="ti ti-check text-green"></i> Toutes les fonctionnalités incluses</li>
                     <li><i class="ti ti-check text-green"></i> Sans engagement</li>
@@ -54,8 +54,9 @@
                 <form method="POST" action="{{ route('abonnement.payer') }}">
                     @csrf
                     <input type="hidden" name="plan" value="mensuel">
-                    <button class="btn btn-primary w-100" @disabled(! $cinetPayConfigure)>Payer avec CinetPay</button>
+                    <button class="btn btn-primary w-100" @disabled(! $cinetPayConfigure)>Payer en ligne (Mobile Money, carte)</button>
                 </form>
+                <a class="btn btn-outline-success w-100 mt-2" target="_blank" rel="noopener" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Bonjour, je souhaite activer l\'abonnement mensuel de Boutique Quartier pour « '.$boutique->nom.' » (n° '.$boutique->id.').') }}"><i class="ti ti-brand-whatsapp me-1"></i> Payer par Mobile Money via WhatsApp</a>
             </div>
         </div>
     </div>
@@ -64,18 +65,19 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
                     <div class="text-secondary">Formule annuelle</div>
-                    <span class="badge bg-primary-lt">2 mois offerts</span>
+                    @if ($prix['annuel'] < $prix['mensuel'] * 12)<span class="badge bg-primary-lt">{{ round(12 - $prix['annuel'] / $prix['mensuel']) }} mois offerts</span>@endif
                 </div>
-                <div class="h1 mt-2 mb-3">20 000 <small class="text-secondary fs-4">FCFA / an</small></div>
+                <div class="h1 mt-2 mb-3">{{ number_format($prix['annuel'], 0, ',', ' ') }} <small class="text-secondary fs-4">FCFA / an</small></div>
                 <ul class="list-unstyled text-secondary mb-4">
                     <li><i class="ti ti-check text-green"></i> Toutes les fonctionnalités incluses</li>
-                    <li><i class="ti ti-check text-green"></i> Équivalent à 1 667 FCFA / mois</li>
+                    <li><i class="ti ti-check text-green"></i> Équivalent à {{ number_format($prix['annuel'] / 12, 0, ',', ' ') }} FCFA / mois</li>
                 </ul>
                 <form method="POST" action="{{ route('abonnement.payer') }}">
                     @csrf
                     <input type="hidden" name="plan" value="annuel">
-                    <button class="btn btn-primary w-100" @disabled(! $cinetPayConfigure)>Payer avec CinetPay</button>
+                    <button class="btn btn-primary w-100" @disabled(! $cinetPayConfigure)>Payer en ligne (Mobile Money, carte)</button>
                 </form>
+                <a class="btn btn-outline-success w-100 mt-2" target="_blank" rel="noopener" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Bonjour, je souhaite activer l\'abonnement annuel de Boutique Quartier pour « '.$boutique->nom.' » (n° '.$boutique->id.').') }}"><i class="ti ti-brand-whatsapp me-1"></i> Payer par Mobile Money via WhatsApp</a>
             </div>
         </div>
     </div>
