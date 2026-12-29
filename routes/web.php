@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ApprovisionnementController;
 use App\Http\Controllers\ComptabiliteController;
 use App\Http\Controllers\DepenseController;
+use App\Http\Controllers\ParametreController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\DashboardController;
@@ -39,9 +40,18 @@ Route::middleware('auth')->group(function () {
     Route::middleware('superadmin')->group(function () {
         Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
         Route::post('/admin/boutiques/{boutique}/prolonger', [AdminController::class, 'prolonger'])->name('admin.prolonger');
+        Route::post('/admin/boutiques/{boutique}/mot-de-passe', [AdminController::class, 'reinitialiserGerant'])->name('admin.mot-de-passe');
     });
 
     Route::get('/abonnement/retour', [AbonnementController::class, 'retour'])->name('abonnement.retour');
+
+    // Paramètres : accessibles même abonnement expiré (corriger son numéro, son mot de passe…).
+    Route::get('/parametres', [ParametreController::class, 'index'])->name('parametres.index');
+    Route::put('/parametres/compte', [ParametreController::class, 'compte'])->name('parametres.compte');
+    Route::middleware('role:gerant')->group(function () {
+        Route::put('/parametres/boutique', [ParametreController::class, 'boutique'])->name('parametres.boutique');
+        Route::post('/parametres/demarrage/masquer', [ParametreController::class, 'masquerDemarrage'])->name('parametres.demarrage.masquer');
+    });
 
     Route::middleware('abonnement.actif')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -81,6 +91,7 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs.index');
             Route::post('/utilisateurs', [UtilisateurController::class, 'store'])->name('utilisateurs.store');
+            Route::post('/utilisateurs/{utilisateur}/mot-de-passe', [UtilisateurController::class, 'reinitialiser'])->name('utilisateurs.reinitialiser');
             Route::delete('/utilisateurs/{utilisateur}', [UtilisateurController::class, 'destroy'])->name('utilisateurs.destroy');
         });
     });

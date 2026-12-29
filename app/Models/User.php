@@ -19,6 +19,7 @@ class User extends Authenticatable
         'boutique_id',
         'name',
         'email',
+        'telephone',
         'password',
         'role',
         'actif',
@@ -47,5 +48,17 @@ class User extends Authenticatable
     public function isVendeur(): bool
     {
         return $this->role === self::ROLE_VENDEUR;
+    }
+
+    /** Ce que la personne tape pour se connecter : son numéro, sinon son e-mail. */
+    public function identifiant(): string
+    {
+        return $this->telephone ? \App\Support\Telephone::afficher($this->telephone) : (string) $this->email;
+    }
+
+    public function estSuperAdmin(): bool
+    {
+        return $this->email !== null
+            && in_array(strtolower($this->email), array_map('strtolower', config('abonnement.superadmins')), true);
     }
 }

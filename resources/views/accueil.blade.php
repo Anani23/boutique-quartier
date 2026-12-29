@@ -6,6 +6,9 @@
     <title>Boutique Quartier — caisse, stock et comptabilité pour bars, restaurants et boutiques</title>
     <meta name="description" content="Logiciel de caisse en ligne pour maquis, bars, restaurants et épiceries : ventes par section, stock, entrées de marchandises, dépenses, bénéfice. Essai gratuit {{ config('abonnement.essai_jours') }} jours.">
     <meta name="theme-color" content="#16233F">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.48.0/dist/tabler-icons.min.css" rel="stylesheet">

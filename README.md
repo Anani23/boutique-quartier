@@ -14,6 +14,14 @@ Construit avec **Laravel 9**, **MySQL** et **Tabler / Bootstrap 5** (pas de buil
 
 ## ✨ Fonctionnalités
 
+**Comptes simples**
+- Inscription en une seule page : nom du commerce, type d'activité, votre nom, numéro de téléphone, mot de passe (e-mail facultatif)
+- Connexion avec le numéro de téléphone (écrit comme on veut : `90 12 34 56`, `+228…`) ou l'e-mail
+- Guide « Bien démarrer » sur le tableau de bord du nouveau gérant
+- Vendeurs ajoutés avec leur numéro et un mot de passe proposé, que le gérant peut renouveler
+- Page Paramètres : fiche de la boutique (adresse, téléphone des reçus) et compte personnel
+- Messages d'erreur en français ; barre d'accès rapide en bas de l'écran sur téléphone ; installable comme une appli (manifest + icônes)
+
 **Sections Boissons / Restaurant / Alimentation**
 - Type d'activité choisi à l'inscription (épicerie, bar, restaurant, mixte) : catégories créées automatiquement
 - Chaque catégorie appartient à une section ; caisse, stock et statistiques sont organisés par section

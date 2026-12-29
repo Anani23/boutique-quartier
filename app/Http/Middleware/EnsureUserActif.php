@@ -16,7 +16,7 @@ class EnsureUserActif
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'Ce compte a été désactivé par le gérant.']);
+            return redirect()->route('login')->withErrors(['identifiant' => 'Ce compte a été désactivé par le gérant de la boutique.']);
         }
 
         return $next($request);

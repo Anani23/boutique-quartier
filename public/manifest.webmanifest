@@ -1,0 +1,17 @@
+{
+    "name": "Boutique Quartier",
+    "short_name": "Boutique Q.",
+    "description": "Caisse, stock et comptabilité pour bars, restaurants et boutiques. Une création BrgCode.",
+    "lang": "fr",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#16233F",
+    "theme_color": "#16233F",
+    "icons": [
+        { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

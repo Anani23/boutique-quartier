@@ -196,7 +196,7 @@ class GestionTest extends TestCase
 
         config(['abonnement.superadmins' => ['patron@brgcode.tg']]);
         $this->post('/register', [
-            'boutique_nom' => 'Pirate', 'type_activite' => 'bar', 'name' => 'X', 'email' => 'Patron@brgcode.tg',
+            'boutique_nom' => 'Pirate', 'type_activite' => 'bar', 'name' => 'X', 'email' => 'Patron@brgcode.tg', 'telephone' => '99887766',
             'password' => 'motdepasse', 'password_confirmation' => 'motdepasse',
         ])->assertSessionHasErrors('email');
         $this->assertFalse(User::where('email', 'Patron@brgcode.tg')->exists());
