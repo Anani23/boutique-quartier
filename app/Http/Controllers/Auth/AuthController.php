@@ -7,6 +7,7 @@ use App\Models\Boutique;
 use App\Models\Categorie;
 use App\Models\User;
 use App\Support\Activite;
+use App\Support\Telephone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,15 +24,28 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+        // « identifiant » = numéro de téléphone ou e-mail. L'ancien champ « email » reste accepté.
+        $request->merge(['identifiant' => trim((string) $request->input('identifiant', $request->input('email')))]);
+        $request->validate([
+            'identifiant' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
+        ], [
+            'identifiant.required' => 'Entrez votre numéro de téléphone ou votre e-mail.',
+            'password.required' => 'Entrez votre mot de passe.',
         ]);
 
-        if (! Auth::attempt($credentials + ['actif' => true], $request->boolean('remember'))) {
+        $saisie = $request->input('identifiant');
+        $champ = Telephone::estUnEmail($saisie) ? ['email' => $saisie] : ['telephone' => Telephone::normaliser($saisie)];
+
+        $compte = User::where($champ)->first();
+        if ($compte && ! $compte->actif) {
+            return back()->withErrors(['identifiant' => 'Ce compte a été désactivé par le gérant de la boutique.'])->onlyInput('identifiant');
+        }
+
+        if (! Auth::attempt($champ + ['password' => $request->input('password'), 'actif' => true], $request->boolean('remember', true))) {
             return back()->withErrors([
-                'email' => 'Identifiants incorrects.',
-            ])->onlyInput('email');
+                'identifiant' => 'Numéro, e-mail ou mot de passe incorrect. Vérifiez et réessayez.',
+            ])->onlyInput('identifiant');
         }
 
         $request->session()->regenerate();
@@ -59,27 +73,31 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $data = $request->validate([
-            'boutique_nom' => ['required', 'string', 'max:255'],
-            'boutique_adresse' => ['nullable', 'string', 'max:255'],
-            'boutique_telephone' => ['nullable', 'string', 'max:30'],
-            'type_activite' => ['required', Rule::in(array_keys(Activite::TYPES))],
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+        $request->merge([
+            'telephone' => Telephone::normaliser($request->input('telephone', $request->input('boutique_telephone'))),
+            'email' => $request->filled('email') ? trim($request->input('email')) : null,
+            'type_activite' => $request->input('type_activite', 'mixte'),
         ]);
 
-        // Un e-mail propriétaire (SUPERADMIN_EMAILS) ne peut pas être créé depuis le formulaire public :
-        // sinon n'importe qui pourrait s'inscrire avec et prendre la console /admin.
-        if (in_array(strtolower($data['email']), array_map('strtolower', config('abonnement.superadmins')), true)) {
-            return back()->withErrors(['email' => 'Cette adresse ne peut pas être utilisée ici.'])->withInput();
-        }
+        $data = $request->validate([
+            'boutique_nom' => ['required', 'string', 'max:255'],
+            'type_activite' => ['required', Rule::in(array_keys(Activite::TYPES))],
+            'name' => ['required', 'string', 'max:255'],
+            'telephone' => ['required', 'digits_between:8,15', 'unique:users,telephone'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email', $this->emailNonReserve()],
+            'password' => ['required', 'string', Password::min(6)],
+        ], [
+            'telephone.required' => 'Entrez votre numéro de téléphone : il vous servira à vous connecter.',
+            'telephone.digits_between' => 'Ce numéro ne semble pas complet. Exemple : 90 12 34 56.',
+            'telephone.unique' => 'Ce numéro a déjà un compte. Connectez-vous, ou utilisez un autre numéro.',
+            'email.unique' => 'Cet e-mail a déjà un compte. Connectez-vous, ou laissez ce champ vide.',
+        ]);
 
-        $user = DB::transaction(function () use ($data) {
+        $user = DB::transaction(function () use ($data, $request) {
             $boutique = Boutique::create([
                 'nom' => $data['boutique_nom'],
-                'adresse' => $data['boutique_adresse'] ?? null,
-                'telephone' => $data['boutique_telephone'] ?? null,
+                'adresse' => $request->input('boutique_adresse') ?: null,
+                'telephone' => Telephone::afficher($data['telephone']),
                 'type_activite' => $data['type_activite'],
                 'abonnement_statut' => Boutique::STATUT_ESSAI,
                 'essai_expire_le' => now()->addDays(config('abonnement.essai_jours')),
@@ -95,14 +113,16 @@ class AuthController extends Controller
                 'boutique_id' => $boutique->id,
                 'name' => $data['name'],
                 'email' => $data['email'],
+                'telephone' => $data['telephone'],
                 'password' => Hash::make($data['password']),
                 'role' => User::ROLE_GERANT,
             ]);
         });
 
-        Auth::login($user);
+        Auth::login($user, true);
+        $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('dashboard')->with('success', 'Bienvenue ! Votre boutique « '.$user->boutique->nom.' » est prête. Suivez les étapes ci-dessous pour bien démarrer.');
     }
 
     public function logout(Request $request)

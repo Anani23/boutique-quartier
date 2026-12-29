@@ -10,30 +10,64 @@
         <div class="text-secondary small">{{ ucfirst(now()->locale('fr')->isoFormat('dddd D MMMM YYYY')) }}</div>
         <h2 class="page-titre">Bonjour {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h2>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{{ route('ventes.create') }}" class="btn btn-success"><i class="ti ti-cash-register me-1"></i> Nouvelle vente</a>
+    <div class="d-flex gap-2 flex-wrap w-100 w-md-auto actions-accueil">
+        <a href="{{ route('ventes.create') }}" class="btn btn-success btn-lg"><i class="ti ti-cash-register me-1"></i> Nouvelle vente</a>
         @if ($voitFinances)
-            <a href="{{ route('approvisionnements.create') }}" class="btn btn-outline-primary"><i class="ti ti-truck-delivery me-1"></i> Entrée de marchandises</a>
+            <a href="{{ route('approvisionnements.create') }}" class="btn btn-outline-primary btn-lg"><i class="ti ti-truck-delivery me-1"></i> Entrée de marchandises</a>
         @endif
     </div>
 </div>
 
+@if ($demarrage)
+    <div class="card mb-3 border-primary">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title"><i class="ti ti-rocket me-1 text-primary"></i> Bien démarrer</h3>
+                <div class="text-secondary small">{{ $demarrage['faites'] }} étape(s) sur {{ $demarrage['total'] }}</div>
+            </div>
+            <div class="card-actions">
+                <form method="POST" action="{{ route('parametres.demarrage.masquer') }}">
+                    @csrf
+                    <button class="btn btn-sm btn-ghost-secondary">Masquer</button>
+                </form>
+            </div>
+        </div>
+        <div class="progress progress-sm rounded-0">
+            <div class="progress-bar" style="width: {{ round($demarrage['faites'] / $demarrage['total'] * 100) }}%" role="progressbar" aria-label="Progression"></div>
+        </div>
+        <div class="card-body py-2">
+            @foreach ($demarrage['etapes'] as $i => $etape)
+                <div class="etape {{ $etape['fait'] ? 'faite' : '' }}">
+                    <span class="rond">@if ($etape['fait'])<i class="ti ti-check"></i>@else{{ $i + 1 }}@endif</span>
+                    <div class="flex-fill">
+                        <div class="etape-titre fw-semibold">{{ $etape['titre'] }}</div>
+                        @unless ($etape['fait'])<div class="text-secondary small">{{ $etape['texte'] }}</div>@endunless
+                    </div>
+                    @if (! $etape['fait'] && $etape['lien'])
+                        <a href="{{ $etape['lien'] }}" class="btn btn-sm btn-primary flex-shrink-0">{{ $etape['bouton'] }}</a>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
+
 <div class="row g-3 mb-3">
-    <div class="col-12 col-sm-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <x-kpi label="Ventes du jour" :valeur="Activite::fcfa($resumeJour['chiffre_affaires'])" :sous="$resumeJour['nombre_ventes'].' ticket(s)'" icone="ti-cash" couleur="#2F9E44" />
     </div>
-    <div class="col-12 col-sm-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <x-kpi label="Ventes du mois" :valeur="Activite::fcfa($resumeMois['chiffre_affaires'])" :sous="'Panier moyen '.Activite::fcfa($resumeMois['panier_moyen'])" icone="ti-calendar-stats" />
     </div>
     @if ($voitFinances)
-        <div class="col-12 col-sm-6 col-lg-3">
+        <div class="col-6 col-lg-3">
             <x-kpi label="Marge du mois" :valeur="Activite::fcfa($resumeMois['marge_brute'])" :sous="$resumeMois['taux_marge'].' % du chiffre d\'affaires'" icone="ti-trending-up" couleur="#C98A1B" />
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
+        <div class="col-6 col-lg-3">
             <x-kpi label="Bénéfice net du mois" :valeur="Activite::fcfa($resumeMois['benefice_net'])" :sous="'après '.Activite::fcfa($resumeMois['depenses']).' de dépenses'" icone="ti-pig-money" :couleur="$resumeMois['benefice_net'] >= 0 ? '#2F9E44' : '#C92A2A'" :classe="$resumeMois['benefice_net'] >= 0 ? 'text-benefice' : 'text-perte'" />
         </div>
     @else
-        <div class="col-12 col-sm-6 col-lg-3">
+        <div class="col-6 col-lg-3">
             <x-kpi label="Alertes de stock" :valeur="$produitsEnRupture->count()" sous="produit(s) à réapprovisionner" icone="ti-alert-triangle" couleur="#D9480F" />
         </div>
     @endif

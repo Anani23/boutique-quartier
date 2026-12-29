@@ -10,7 +10,7 @@ class EnsureSuperAdmin
     public function handle(Request $request, Closure $next)
     {
         abort_unless(
-            $request->user() && in_array(strtolower($request->user()->email), array_map('strtolower', config('abonnement.superadmins')), true),
+            $request->user()?->estSuperAdmin(),
             404
         );
 

@@ -37,7 +37,7 @@
                     <tr>
                         <td class="text-secondary">{{ $b->id }}</td>
                         <td><div class="fw-semibold">{{ $b->nom }}</div><small class="text-secondary">Inscrite le {{ $b->created_at->format('d/m/Y') }} · {{ $b->telephone ?: 'sans téléphone' }}</small></td>
-                        <td>{{ $g?->name }}<br><small class="text-secondary">{{ $g?->email }}</small></td>
+                        <td>{{ $g?->name }}<br><small class="text-secondary">{{ $g?->identifiant() }}</small></td>
                         <td class="small">{{ \App\Support\Activite::TYPES[$b->type_activite] ?? $b->type_activite }}</td>
                         <td class="small text-secondary">{{ $b->produits_count }} produits<br>{{ $b->ventes_count }} ventes · {{ $b->users_count }} utilisateur(s)</td>
                         <td>
@@ -63,6 +63,10 @@
                                     <span class="form-check-label">payé</span>
                                 </label>
                                 <button class="btn btn-sm btn-primary" onclick="return confirm('Activer pour « {{ addslashes($b->nom) }} » ?')">OK</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.mot-de-passe', $b) }}" class="mt-1" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Créer un nouveau mot de passe pour le gérant de « '.$b->nom.' » ?') }});">
+                                @csrf
+                                <button class="btn btn-sm btn-link px-0"><i class="ti ti-key me-1"></i>Nouveau mot de passe gérant</button>
                             </form>
                         </td>
                     </tr>

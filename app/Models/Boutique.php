@@ -23,11 +23,13 @@ class Boutique extends Model
         'abonnement_statut',
         'essai_expire_le',
         'abonnement_expire_le',
+        'demarrage_masque',
     ];
 
     protected $casts = [
         'essai_expire_le' => 'datetime',
         'abonnement_expire_le' => 'datetime',
+        'demarrage_masque' => 'boolean',
     ];
 
     public function users(): HasMany

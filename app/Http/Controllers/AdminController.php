@@ -70,4 +70,14 @@ class AdminController extends Controller
 
         return back()->with('success', "Abonnement {$data['plan']} activé pour « {$boutique->nom} » jusqu'au ".$boutique->abonnement_expire_le->format('d/m/Y').'.');
     }
+
+    /** Le gérant a oublié son mot de passe (il vous a écrit sur WhatsApp) : on lui en donne un nouveau. */
+    public function reinitialiserGerant(Boutique $boutique)
+    {
+        $gerant = $boutique->users()->where('role', 'gerant')->orderBy('id')->firstOrFail();
+        $nouveau = UtilisateurController::motDePasseSimple();
+        $gerant->update(['password' => \Illuminate\Support\Facades\Hash::make($nouveau)]);
+
+        return back()->with('success', "Nouveau mot de passe de {$gerant->name} ({$gerant->identifiant()}) : {$nouveau}. Envoyez-le-lui, il ne sera plus affiché.");
+    }
 }
